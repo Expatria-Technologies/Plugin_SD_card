@@ -23,3 +23,4 @@
 #pragma once
 
 void fs_macros_init (void);
+void fs_macros_end (void);

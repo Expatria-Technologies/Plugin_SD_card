@@ -94,7 +94,7 @@ static struct {
     uint8_t mounted;
 } fs = {};
 
-static bool frewind = false, webui = false;
+static bool frewind = false, webui = false, line_number_claimed = false;
 static io_stream_t active_stream;
 static driver_reset_ptr driver_reset = NULL;
 static on_realtime_report_ptr on_realtime_report;
@@ -302,6 +302,7 @@ FLASHMEM static status_code_t list_files (bool filtered)
 
 FLASHMEM static void stream_end_job (bool flush)
 {
+    fs_macros_end(); // End macros before closing the file, they return input to it when they end.
     file_close();
 
     if(grbl.on_program_completed == onProgramCompleted)
@@ -310,6 +311,7 @@ FLASHMEM static void stream_end_job (bool flush)
     if(grbl.on_line_number_assigned == onLineNumberAssigned) {
         grbl.on_line_number_assigned = on_line_number_assigned;
         on_line_number_assigned = NULL;
+        line_number_claimed = false;
     }
 
     if(grbl.on_cycle_start == onCycleStart) {
@@ -590,7 +592,8 @@ FLASHMEM status_code_t stream_file (sys_state_t state, char *fname)
                 on_program_completed = grbl.on_program_completed;
                 grbl.on_program_completed = onProgramCompleted;
 
-                if(on_line_number_assigned == NULL) {
+                if(!line_number_claimed) { // May still be claimed if a macro was started by the previous job.
+                    line_number_claimed = true;
                     on_line_number_assigned = grbl.on_line_number_assigned;
                     grbl.on_line_number_assigned = onLineNumberAssigned;
                 }
