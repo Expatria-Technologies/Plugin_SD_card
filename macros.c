@@ -98,11 +98,17 @@ FLASHMEM static bool end_macro (bool failed)
     return true;
 }
 
-// Called on a soft reset so that normal operation can be restored.
-FLASHMEM static void plugin_reset (void)
+// Ends all running macros, input is returned to the stream the first macro was called from.
+FLASHMEM void fs_macros_end (void)
 {
     while(stack_idx >= 0)
         end_macro(true);
+}
+
+// Called on a soft reset so that normal operation can be restored.
+FLASHMEM static void plugin_reset (void)
+{
+    fs_macros_end();
 
     driver_reset();
 }

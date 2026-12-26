@@ -302,6 +302,7 @@ FLASHMEM static status_code_t list_files (bool filtered)
 
 FLASHMEM static void stream_end_job (bool flush)
 {
+    fs_macros_end(); // End macros before closing the file, they return input to it when they end.
     file_close();
 
     if(grbl.on_program_completed == onProgramCompleted)
